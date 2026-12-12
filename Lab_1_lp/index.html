@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>DeepSeek Чат</title>
+<style>
+  body { font-family: sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
+  #messages { border: 1px solid #ccc; height: 360px; overflow-y: auto; padding: 12px; margin-bottom: 12px; }
+  .user { color: #0066cc; margin: 8px 0; }
+  .ai { color: #333; margin: 8px 0; white-space: pre-wrap; }
+  #input-row { display: flex; gap: 8px; }
+  #msg-input { flex: 1; padding: 8px; }
+  button { padding: 8px 16px; cursor: pointer; }
+</style>
+</head>
+<body>
+<h2>DeepSeek AI Чат</h2>
+<div id="messages"></div>
+<div id="input-row">
+  <input id="msg-input" placeholder="Введите сообщение..." autocomplete="off">
+  <button id="send-btn">Отправить</button>
+</div>
+<script>
+const msgs = document.getElementById('messages');
+const input = document.getElementById('msg-input');
+const btn = document.getElementById('send-btn');
+const ws = new WebSocket(`ws://${location.host}/ws`);
+
+ws.onmessage = (e) => {
+  const div = document.createElement('div');
+  div.className = 'ai';
+  div.textContent = 'AI: ' + e.data;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+};
+
+ws.onerror = () => alert('Ошибка WebSocket, проверьте, запущен ли сервер');
+
+function send() {
+  const text = input.value.trim();
+  if (!text) return;
+  const div = document.createElement('div');
+  div.className = 'user';
+  div.textContent = 'Вы: ' + text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  ws.send(text);
+  input.value = '';
+}
+
+btn.onclick = send;
+input.onkeydown = (e) => { if (e.key === 'Enter') send(); };
+</script>
+</body>
+</html>
